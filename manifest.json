@@ -1,0 +1,16 @@
+{
+  "name": "Catatan Kandang Ayam",
+  "short_name": "Kandang Ayam",
+  "description": "Aplikasi minimalis untuk mencatat stok pakan, jumlah ayam, hasil telur, pemasukan, dan pengeluaran kandang.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#1e7e4e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

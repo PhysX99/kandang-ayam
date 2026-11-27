@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e7e4e" />
+  <meta name="description" content="Aplikasi catatan kandang ayam minimalis: stok pakan, jumlah ayam, hasil telur, dan laporan keuangan harian & bulanan." />
+  <title>Catatan Kandang Ayam</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+            <rect width="32" height="32" rx="9" fill="#1E7E4E"/>
+            <path d="M8 15.5L16 8.5L24 15.5V23.5C24 24.05 23.55 24.5 23 24.5H9C8.45 24.5 8 24.05 8 23.5V15.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 14C14.2 14 12.8 15.7 12.8 17.6C12.8 19.5 14.2 21 16 21C17.8 21 19.2 19.5 19.2 17.6C19.2 15.7 17.8 14 16 14Z" fill="#FCD34D"/>
+          </svg>
+        </span>
+        <div>
+          <div class="title-row">
+            <h1 id="coopTitle">Kandang Ayam</h1>
+            <span class="demo-badge hidden" id="demoBadge">Mode Demo</span>
+          </div>
+          <p class="subtitle" id="todayLabel">Hari ini</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="text-btn hidden" id="quickDemoBtn">Isi Data Demo</button>
+        <button type="button" class="save-pill-btn" id="openSaveBtn" title="Simpan & Pulihkan Data">
+          <span aria-hidden="true">💾</span>
+          <span>Simpan</span>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Pengaturan Kandang" title="Pengaturan">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Low Feed Alert Banner (hidden when ok) -->
+    <div class="alert-banner hidden" id="feedAlertBanner" role="status">
+      <span aria-hidden="true">⚠️</span>
+      <span id="feedAlertText">Stok pakan menipis. Segera beli atau tambah stok.</span>
+    </div>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid" aria-label="Ringkasan Kandang">
+      <article class="summary-card card-feed">
+        <div class="card-top">
+          <span class="card-label">Stok Pakan</span>
+          <span class="badge" id="feedBadge">Aman</span>
+        </div>
+        <div class="card-value" id="feedStockValue">0 kg</div>
+        <div class="card-meta" id="feedStockSub">0 sak (isi 50 kg)</div>
+      </article>
+
+      <article class="summary-card card-chicken">
+        <div class="card-top">
+          <span class="card-label">Jumlah Ayam</span>
+        </div>
+        <div class="card-value" id="chickenCountValue">0 ekor</div>
+        <div class="card-meta" id="chickenSub">Belum ada data</div>
+      </article>
+
+      <article class="summary-card card-egg">
+        <div class="card-top">
+          <span class="card-label">Telur Hari Ini</span>
+        </div>
+        <div class="card-value" id="eggTodayValue">0 butir</div>
+        <div class="card-meta" id="eggSub">Bulan ini: 0 butir</div>
+      </article>
+
+      <article class="summary-card card-money card-clickable" id="financeSummaryCard" role="button" tabindex="0" title="Buka Folder Laporan Keuangan">
+        <div class="card-top">
+          <span class="card-label" id="balanceLabel">Keuangan Bulan Ini</span>
+          <span class="link-arrow" aria-hidden="true">📁</span>
+        </div>
+        <div class="card-value" id="balanceValue">Rp 0</div>
+        <div class="card-meta" id="balanceSub">Masuk Rp 0 • Keluar Rp 0</div>
+      </article>
+    </section>
+
+    <!-- Main Dashboard Folder Switcher -->
+    <nav class="folder-nav" aria-label="Menu Utama Dasbor">
+      <button type="button" class="folder-btn active" data-view="coop">
+        <span aria-hidden="true">🐔</span>
+        <span>Catatan Kandang</span>
+      </button>
+      <button type="button" class="folder-btn" data-view="finance">
+        <span aria-hidden="true">📁</span>
+        <span>Laporan Keuangan</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: CATATAN KANDANG (Pakan, Ayam, Telur) -->
+    <main class="dashboard-main" id="coopView">
+      <aside class="dashboard-sidebar">
+        <section class="panel actions-section" aria-label="Catat Aktivitas Kandang">
+          <h2 class="section-title">Catat Kandang</h2>
+          <div class="action-grid coop-action-grid">
+            <button type="button" class="action-btn action-egg" data-open-modal="egg">
+              <span class="action-emoji" aria-hidden="true">🥚</span>
+              <span class="action-text">Hasil Telur</span>
+            </button>
+            <button type="button" class="action-btn action-feed" data-open-modal="feed">
+              <span class="action-emoji" aria-hidden="true">🌾</span>
+              <span class="action-text">Stok Pakan</span>
+            </button>
+            <button type="button" class="action-btn action-chicken" data-open-modal="chicken">
+              <span class="action-emoji" aria-hidden="true">🐔</span>
+              <span class="action-text">Jumlah Ayam</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Shortcut Card into Laporan Keuangan Folder -->
+        <section class="panel folder-shortcut-card">
+          <div class="shortcut-head">
+            <div>
+              <h2 class="section-title">📁 Folder Laporan Keuangan</h2>
+              <p class="field-hint">Pemasukan, pengeluaran harian, dan rekap bulanan ada di satu tempat.</p>
+            </div>
+          </div>
+          <div class="shortcut-actions">
+            <button type="button" class="btn btn-primary btn-full" id="goToFinanceBtn">Buka Laporan Keuangan</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Coop History Section -->
+      <section class="panel history-section" aria-label="Riwayat Catatan Kandang">
+        <div class="history-header">
+          <h2 class="section-title">Riwayat Kandang</h2>
+          <div class="period-switch" role="group" aria-label="Filter Waktu Kandang">
+            <button type="button" class="period-btn" data-period="today">Hari Ini</button>
+            <button type="button" class="period-btn active" data-period="month">Bulan Ini</button>
+            <button type="button" class="period-btn" data-period="all">Semua</button>
+          </div>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter Kategori Kandang">
+          <button type="button" class="tab-btn active" data-filter="all">Semua</button>
+          <button type="button" class="tab-btn" data-filter="egg">Telur</button>
+          <button type="button" class="tab-btn" data-filter="feed">Pakan</button>
+          <button type="button" class="tab-btn" data-filter="chicken">Ayam</button>
+        </div>
+
+        <ul class="record-list" id="recordList"></ul>
+
+        <div class="empty-state hidden" id="emptyState">
+          <p class="empty-title">Belum ada catatan kandang</p>
+          <p class="empty-desc">Tekan tombol di bagian <strong>Catat Kandang</strong> untuk mulai mencatat telur, pakan, atau ayam.</p>
+          <button type="button" class="btn btn-outline empty-demo-btn" id="emptyDemoBtn">Isi Contoh Data (Demo)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: FOLDER LAPORAN KEUANGAN (Pemasukan & Pengeluaran Harian + Rekap Bulanan) -->
+    <section class="finance-folder hidden" id="financeView" aria-label="Folder Laporan Keuangan">
+      <!-- Top Action Bar inside Laporan Keuangan -->
+      <div class="panel finance-toolbar">
+        <div class="finance-toolbar-title">
+          <h2 class="section-title">📁 Laporan Keuangan</h2>
+          <p class="field-hint">Catat pemasukan &amp; pengeluaran harian, simpan data, dan lihat rekap bulanan.</p>
+        </div>
+        <div class="finance-toolbar-btns">
+          <button type="button" class="btn btn-primary" data-open-modal="income">💰 + Pemasukan</button>
+          <button type="button" class="btn btn-danger-solid" data-open-modal="expense">💸 + Pengeluaran</button>
+          <button type="button" class="btn btn-outline" id="financeSaveBtn">💾 Simpan Data</button>
+          <button type="button" class="btn btn-outline" id="exportExcelQuickBtn">📊 Ekspor Excel</button>
+        </div>
+      </div>
+
+      <!-- Sub-tabs: Laporan Harian | Rekap Bulanan -->
+      <div class="finance-subtabs" role="tablist" aria-label="Jenis Laporan Keuangan">
+        <button type="button" class="subtab-btn active" data-finance-tab="daily">📅 Laporan Harian</button>
+        <button type="button" class="subtab-btn" data-finance-tab="monthly">🗓️ Rekap Bulanan</button>
+      </div>
+
+      <!-- SUB-VIEW A: LAPORAN HARIAN -->
+      <div class="panel" id="financeDailyPanel">
+        <div class="report-filter-bar">
+          <div class="date-picker-wrap">
+            <label class="field-label" for="dailyReportDate">Pilih Tanggal</label>
+            <div class="date-controls">
+              <input type="date" id="dailyReportDate" class="input date-input-compact" />
+              <button type="button" class="mini-chip" id="dailyTodayBtn">Hari Ini</button>
+              <button type="button" class="mini-chip" id="dailyYesterdayBtn">Kemarin</button>
+            </div>
+          </div>
+          <span class="period-tag" id="dailyDateLabel">Hari Ini</span>
+        </div>
+
+        <div class="finance-kpi-grid">
+          <div class="finance-pill income">
+            <span class="pill-label">Pemasukan Harian</span>
+            <strong class="pill-amount" id="dailyIncomeValue">Rp 0</strong>
+          </div>
+          <div class="finance-pill expense">
+            <span class="pill-label">Pengeluaran Harian</span>
+            <strong class="pill-amount" id="dailyExpenseValue">Rp 0</strong>
+          </div>
+          <div class="finance-pill balance">
+            <span class="pill-label">Selisih / Saldo Harian</span>
+            <strong class="pill-amount" id="dailyBalanceValue">Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="daily-list-header">
+          <h3 class="sub-heading">Daftar Pemasukan &amp; Pengeluaran</h3>
+          <span class="field-hint" id="dailyCountLabel">0 transaksi</span>
+        </div>
+
+        <ul class="record-list" id="dailyFinanceList"></ul>
+
+        <div class="empty-state hidden" id="dailyEmptyState">
+          <p class="empty-title">Belum ada transaksi di tanggal ini</p>
+          <p class="empty-desc">Tekan <strong>+ Pemasukan</strong> atau <strong>+ Pengeluaran</strong> di atas untuk mencatat keuangan hari ini.</p>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: REKAP BULANAN -->
+      <div class="panel hidden" id="financeMonthlyPanel">
+        <div class="report-filter-bar">
+          <div class="date-picker-wrap">
+            <label class="field-label" for="monthlyReportMonth">Pilih Bulan</label>
+            <input type="month" id="monthlyReportMonth" class="input date-input-compact" />
+          </div>
+          <span class="period-tag" id="monthlyLabel">Bulan Ini</span>
+        </div>
+
+        <div class="finance-kpi-grid">
+          <div class="finance-pill income">
+            <span class="pill-label">Total Pemasukan</span>
+            <strong class="pill-amount" id="monthlyIncomeValue">Rp 0</strong>
+          </div>
+          <div class="finance-pill expense">
+            <span class="pill-label">Total Pengeluaran</span>
+            <strong class="pill-amount" id="monthlyExpenseValue">Rp 0</strong>
+          </div>
+          <div class="finance-pill balance">
+            <span class="pill-label">Untung / Rugi Bersih</span>
+            <strong class="pill-amount" id="monthlyBalanceValue">Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="finance-bar" aria-hidden="true">
+          <div class="finance-bar-income" id="financeBarIncome" style="width: 50%"></div>
+        </div>
+        <p class="finance-note" id="financeNote">Belum ada transaksi keuangan pada bulan ini.</p>
+
+        <div class="recap-section">
+          <div class="daily-list-header">
+            <h3 class="sub-heading">Rekap Harian di Bulan Ini</h3>
+            <span class="field-hint">Ketuk tanggal untuk lihat rincian</span>
+          </div>
+          <ul class="recap-list" id="monthlyDailyRecapList"></ul>
+          <div class="empty-state hidden" id="monthlyEmptyState">
+            <p class="empty-title">Belum ada data di bulan ini</p>
+            <p class="empty-desc">Catat pemasukan atau pengeluaran harian terlebih dahulu agar rekap bulanan muncul otomatis.</p>
+          </div>
+        </div>
+
+        <div class="recap-section" id="allMonthsSection">
+          <div class="daily-list-header">
+            <h3 class="sub-heading">Ringkasan Semua Bulan</h3>
+          </div>
+          <ul class="recap-list" id="allMonthsRecapList"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Sticky Bottom Quick Dock (auto-shown only on mobile screens) -->
+  <nav class="mobile-dock" aria-label="Menu Cepat Mobile">
+    <button type="button" class="dock-btn" data-open-modal="egg">
+      <span class="dock-emoji" aria-hidden="true">🥚</span>
+      <span>Telur</span>
+    </button>
+    <button type="button" class="dock-btn" data-open-modal="feed">
+      <span class="dock-emoji" aria-hidden="true">🌾</span>
+      <span>Pakan</span>
+    </button>
+    <button type="button" class="dock-btn" data-open-modal="chicken">
+      <span class="dock-emoji" aria-hidden="true">🐔</span>
+      <span>Ayam</span>
+    </button>
+    <button type="button" class="dock-btn" id="dockFinanceBtn">
+      <span class="dock-emoji" aria-hidden="true">📁</span>
+      <span>Keuangan</span>
+    </button>
+    <button type="button" class="dock-btn" id="dockSaveBtn">
+      <span class="dock-emoji" aria-hidden="true">💾</span>
+      <span>Simpan</span>
+    </button>
+  </nav>
+
+  <!-- Entry Modal -->
+  <div class="modal-backdrop hidden" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Catat Data</h2>
+        <button type="button" class="close-btn" id="closeEntryModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="entryForm" novalidate>
+        <input type="hidden" id="entryId" />
+        <input type="hidden" id="entryCategory" />
+
+        <!-- Mode Toggle (for feed / chicken) -->
+        <div class="form-group hidden" id="modeGroup">
+          <label class="field-label" id="modeLabel">Jenis Catatan</label>
+          <div class="segmented" id="modeButtons"></div>
+          <input type="hidden" id="entryMode" />
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="form-group hidden" id="presetGroup">
+          <label class="field-label" id="presetLabel">Pilih Cepat</label>
+          <div class="chip-list" id="presetChips"></div>
+        </div>
+
+        <!-- Title / Description (for income / expense) -->
+        <div class="form-group hidden" id="titleGroup">
+          <label class="field-label" for="entryTitle" id="titleLabel">Keterangan</label>
+          <input type="text" id="entryTitle" class="input" placeholder="Contoh: Jual telur ke warung" maxlength="80" />
+        </div>
+
+        <!-- Primary Number Inputs -->
+        <div class="form-row">
+          <div class="form-group" id="amountGroup">
+            <label class="field-label" for="entryAmount" id="amountLabel">Jumlah</label>
+            <div class="input-with-unit">
+              <span class="unit-prefix hidden" id="amountPrefix">Rp</span>
+              <input type="number" id="entryAmount" class="input" min="0" step="any" inputmode="decimal" placeholder="0" required />
+              <span class="unit-suffix hidden" id="amountSuffix">kg</span>
+            </div>
+            <p class="field-hint hidden" id="amountPreview"></p>
+            <div class="helper-row hidden" id="sakHelperRow">
+              <button type="button" class="mini-chip" data-add-kg="25">+25 kg</button>
+              <button type="button" class="mini-chip" data-add-kg="50">+1 sak (50 kg)</button>
+              <button type="button" class="mini-chip" data-add-kg="100">+2 sak</button>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="secondaryAmountGroup">
+            <label class="field-label" for="entrySecondaryAmount" id="secondaryAmountLabel">Berat (Opsional)</label>
+            <div class="input-with-unit">
+              <input type="number" id="entrySecondaryAmount" class="input" min="0" step="0.1" inputmode="decimal" placeholder="0" />
+              <span class="unit-suffix" id="secondarySuffix">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label class="field-label" for="entryDate">Tanggal</label>
+          <input type="date" id="entryDate" class="input" required />
+        </div>
+
+        <!-- Optional Note -->
+        <div class="form-group">
+          <label class="field-label" for="entryNote">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="entryNote" class="input" placeholder="Contoh: Pakan BR1 / Telur bagus" maxlength="100" />
+        </div>
+
+        <p class="form-error hidden" id="formError" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelEntryBtn">Batal</button>
+          <button type="submit" class="btn btn-primary" id="saveEntryBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Save & Export Modal -->
+  <div class="modal-backdrop hidden" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="saveModalTitle">Simpan &amp; Ekspor Data</h2>
+        <button type="button" class="close-btn" id="closeSaveModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="save-box">
+        <div class="save-box-row">
+          <div>
+            <strong>Penyimpanan Perangkat Ini</strong>
+            <p class="field-hint" id="lastSavedText">Data otomatis tersimpan di browser ini.</p>
+          </div>
+          <span class="badge" id="saveStateBadge">Siap</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="saveNowBtn">💾 Simpan Data Sekarang</button>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="backup-section">
+        <h3 class="sub-heading">Simpan sebagai File (Bisa Dipindah ke HP Lain)</h3>
+        <p class="field-hint">Unduh file simpanan agar data kandang &amp; laporan keuangan tetap aman atau bisa dibuka di perangkat lain.</p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-outline" id="exportJsonBtn">📥 Unduh File Data (.json)</button>
+          <label class="btn btn-outline file-btn">
+            📂 Buka File Data (.json)
+            <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="backup-section">
+        <h3 class="sub-heading">Laporan Keuangan Excel</h3>
+        <p class="field-hint">Ekspor pemasukan &amp; pengeluaran harian beserta rekap bulanan ke Microsoft Excel (.xlsx).</p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-outline" id="exportExcelModalBtn">📊 Ekspor ke Excel (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Pengaturan Kandang</h2>
+        <button type="button" class="close-btn" id="closeSettingsModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="settingsForm" class="settings-section">
+        <div class="form-group">
+          <label class="field-label" for="settingCoopName">Nama Kandang</label>
+          <input type="text" id="settingCoopName" class="input" placeholder="Kandang Ayam" maxlength="40" />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="settingLowFeed">Peringatan Stok Pakan Menipis (kg)</label>
+          <input type="number" id="settingLowFeed" class="input" min="0" step="1" inputmode="numeric" />
+          <p class="field-hint">Aplikasi akan memberi tanda merah jika stok di bawah angka ini.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Simpan Pengaturan</button>
+      </form>
+
+      <hr class="divider" />
+
+      <div class="danger-section">
+        <button type="button" class="btn btn-outline" id="loadSampleBtn">Isi Contoh Data (Demo)</button>
+        <button type="button" class="btn btn-danger" id="clearAllBtn">Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="xlsx-export.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
